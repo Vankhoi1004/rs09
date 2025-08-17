@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Skill Solutions — Full Demo</title>
+<style>
+  :root{
+    --bg:#071025; --card:#0b1220; --accent:#7c3aed; --muted:#9aa4b2; --glass: rgba(255,255,255,0.03);
+    --success:#16a34a; --danger:#ef4444; --glass2: rgba(255,255,255,0.02);
+    font-family: Inter, system-ui, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:linear-gradient(180deg,#071020 0%, #071826 70%); color:#e6eef6; min-height:100vh;}
+  .wrap{max-width:1150px;margin:28px auto;padding:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand {display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700}
+  h1{font-size:18px;margin:0}
+  .small{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:280px 1fr 360px;gap:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px;padding:14px;box-shadow:0 8px 28px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03)}
+  nav .nav-item{padding:10px;border-radius:8px;cursor:pointer;color:var(--muted);margin-bottom:6px}
+  nav .nav-item.active{background:rgba(255,255,255,0.03);color:#fff;border:1px solid rgba(124,58,237,0.18)}
+  label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+  textarea, input[type="text"], select {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+  button{background:var(--accent);border:none;padding:10px 12px;border-radius:8px;color:white;cursor:pointer}
+  button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px;border-radius:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .skill-badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);margin:6px 6px 0 0}
+  .portfolio{max-height:360px;overflow:auto;padding-right:6px}
+  .entry{padding:10px;border-radius:8px;margin-bottom:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.015)}
+  footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+
+/* responsive */
+@media (max-width:1080px){ .grid{grid-template-columns:1fr; } .wrap{padding:10px} }
+small.note{color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AI</div>
+        <div>
+          <h1>AI Skill Solutions — Full Demo</h1>
+          <div class="small">Skill Scanner • Roleplay • Daily Challenge • Mentor • Portfolio</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="small" id="currentUser">Guest</div>
+        <button class="ghost" id="btnLogout" style="margin-left:8px">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- left nav -->
+      <div class="card">
+        <nav id="nav">
+          <div class="nav-item active" data-view="scanner">📄 Skill Scanner</div>
+          <div class="nav-item" data-view="roleplay">🎭 Roleplay</div>
+          <div class="nav-item" data-view="challenge">⚡ Daily Challenge</div>
+          <div class="nav-item" data-view="mentor">💬 AI Mentor</div>
+          <div class="nav-item" data-view="portfolio">📂 Portfolio</div>
+          <div class="nav-item" data-view="settings">⚙️ Settings</div>
+        </nav>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:12px 0">
+        <div class="small">Quick actions</div>
+        <div style="margin-top:8px">
+          <button id="btnExportAll" style="width:100%;margin-bottom:8px">Export Portfolio JSON</button>
+          <button id="btnImport" class="ghost" style="width:100%">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none">
+        </div>
+        <div style="margin-top:12px">
+          <small class="note">Demo lưu dữ liệu trên trình duyệt (localStorage). Để dùng AI thật cần kết nối API.</small>
+        </div>
+      </div>
+
+      <!-- main content -->
+      <div id="main" class="card">
+        <!-- views will be injected here -->
+      </div>
+
+      <!-- right column -->
+      <div class="card">
+        <h3 style="margin-top:0">Profile & Stats</h3>
+        <div class="small">Tên tài khoản</div>
+        <input id="nameInput" placeholder="Nhập tên..." />
+        <div class="row" style="margin-top:8px">
+          <button id="btnSetName">Set</button>
+          <button class="ghost" id="btnClear" style="margin-left:8px">Clear All</button>
+        </div>
+
+        <h4 style="margin-top:14px">Quick Stats</h4>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div style="flex:1;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;text-align:center">
+            <div class="small">Challenges</div>
+            <div id="statChallenges">0</div>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;text-align:center">
+            <div class="small">Roleplays</div>
+            <div id="statRoleplays">0</div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:12px">Recent Portfolio</h4>
+        <div class="portfolio" id="recentList"></div>
+      </div>
+    </div>
+
+    <footer>Built for demo • Lưu local (localStorage)</footer>
+  </div>
+
+<script>
+/*
+  Full Demo:
+  - Simple auth (localStorage)
+  - Views: scanner, roleplay, challenge, mentor, portfolio, settings
+  - Skill scanner: upload/paste CV -> extract keywords -> compare to job profile
+  - Roleplay: roles + text/voice + simulated AI reply + score
+  - Daily challenge: deterministic by date + grading heuristics + leaderboard locally
+  - Mentor: chat simulation with saved notes
+  - Portfolio: save entries, export/import JSON/CSV
+*/
+
+// ---------- Simple Auth ----------
+const defaultUserKey = 'ai_demo_user';
+function ensureLogin(){
+  let u = localStorage.getItem(defaultUserKey);
+  if(!u){
+    // prompt for username (simple)
+    u = prompt('Nhập tên tài khoản (demo, lưu local):', 'user1') || 'guest';
+    localStorage.setItem(defaultUserKey, u);
+  }
+  document.getElementById('currentUser').textContent = localStorage.getItem(defaultUserKey);
+}
+ensureLogin();
+document.getElementById('btnLogout').addEventListener('click', ()=>{
+  if(confirm('Đăng xuất (chỉ xóa tên tài khoản demo)?')){ localStorage.removeItem(defaultUserKey); location.reload(); }
+});
+
+// ---------- App State ----------
+const state = {
+  view: 'scanner',
+  skillsCatalog: ['javascript','react','vue','html','css','python','sql','excel','communication','presentation','negotiation','marketing','sales','design','ux','product','data analysis','machine learning','docker','aws'],
+  portfolio: loadPortfolio(),
+  leaderboard: loadLeaderboard()
+};
+
+// ---------- Navigation ----------
+const navItems = Array.from(document.querySelectorAll('#nav .nav-item'));
+navItems.forEach(it=>{
+  it.addEventListener('click', ()=>{ selectView(it.dataset.view); });
+});
+function selectView(v){
+  state.view = v;
+  navItems.forEach(n=> n.classList.toggle('active', n.dataset.view===v) );
+  renderView(v);
+}
+selectView('scanner'); // initial
+
+// ---------- Helpers storage ----------
+function getUserKey(k){ return `${localStorage.getItem(defaultUserKey)||'guest'}__${k}`; }
+function loadPortfolio(){ try { return JSON.parse(localStorage.getItem(getUserKey('portfolio'))||'[]'); } catch(e){ return [] } }
+function savePortfolio(){ localStorage.setItem(getUserKey('portfolio'), JSON.stringify(state.portfolio)); renderRecent(); updateStats(); }
+function loadLeaderboard(){ try { return JSON.parse(localStorage.getItem(getUserKey('leaderboard'))||'{}'); } catch(e){ return {} } }
+function saveLeaderboard(){ localStorage.setItem(getUserKey('leaderboard'), JSON.stringify(state.leaderboard)); }
+
+// ---------- VIEW RENDER ----------
+function renderView(v){
+  const main = document.getElementById('main');
+  if(v==='scanner'){ main.innerHTML = renderScanner(); bindScanner(); }
+  else if(v==='roleplay'){ main.innerHTML = renderRoleplay(); bindRoleplay(); }
+  else if(v==='challenge'){ main.innerHTML = renderChallenge(); bindChallenge(); }
+  else if(v==='mentor'){ main.innerHTML = renderMentor(); bindMentor(); }
+  else if(v==='portfolio'){ main.innerHTML = renderPortfolioView(); bindPortfolio(); }
+  else if(v==='settings'){ main.innerHTML = renderSettings(); bindSettings(); }
+}
+
+// ---------- SCANNER ----------
+function renderScanner(){ return `
+  <h2>AI Skill Scanner</h2>
+  <div class="small">Upload CV (.txt) hoặc dán profile/LinkedIn (text). Hệ thống sẽ phân tích keywords và so sánh với job profile.</div>
+  <label>Upload file (.txt) hoặc paste nội dung:</label>
+  <input type="file" id="cvFile" accept=".txt,.md" />
+  <textarea id="cvText" placeholder="Dán CV / profile tại đây..." style="min-height:140px"></textarea>
+  <div class="row" style="margin-top:8px">
+    <select id="jobSelect">
+      <option value="frontend">Frontend Developer</option>
+      <option value="data">Data Analyst</option>
+      <option value="product">Product Manager</option>
+      <option value="sales">Sales/Account</option>
+      <option value="designer">UX/UI Designer</option>
+    </select>
+    <button id="btnAnalyze">Analyze</button>
+    <button class="ghost" id="btnClearCV">Clear</button>
+  </div>
+  <div id="scanResult" style="margin-top:12px"></div>
+`; }
+function bindScanner(){
+  document.getElementById('cvFile').addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => { document.getElementById('cvText').value = ev.target.result; };
+    reader.readAsText(f);
+  });
+  document.getElementById('btnAnalyze').addEventListener('click', ()=>{
+    const txt = document.getElementById('cvText').value.trim();
+    if(!txt){ alert('Vui lòng paste hoặc upload CV'); return; }
+    const job = document.getElementById('jobSelect').value;
+    const skillsFound = extractSkills(txt, state.skillsCatalog);
+    const jobReq = getJobProfile(job);
+    const gap = jobReq.filter(s=> !skillsFound.includes(s));
+    const score = Math.round((skillsFound.filter(s=> jobReq.includes(s)).length / jobReq.length)*100);
+    const res = document.getElementById('scanResult');
+    res.innerHTML = `<h4>Kết quả phân tích</h4>
+      <div><strong>Skills found:</strong> ${skillsFound.map(s=>`<span class="skill-badge">${s}</span>`).join('')}</div>
+      <div style="margin-top:8px"><strong>Target (${job}) required:</strong> ${jobReq.map(s=>`<span class="skill-badge">${s}</span>`).join('')}</div>
+      <div style="margin-top:8px"><strong>Skill gap:</strong> ${gap.length? gap.map(s=>`<span class="skill-badge" style="opacity:.8">${s}</span>`).join('') : '<em>Không lớn</em>'}</div>
+      <div style="margin-top:8px"><strong>Match score:</strong> ${score}%</div>
+      <div style="margin-top:10px">
+        <button id="btnGeneratePath">Generate Learning Path</button>
+        <button class="ghost" id="btnSaveScan">Save to Portfolio</button>
+      </div>
+      <div id="pathArea" style="margin-top:10px"></div>
+    `;
+    document.getElementById('btnGeneratePath').addEventListener('click', ()=>{
+      const path = generateLearningPath(gap);
+      document.getElementById('pathArea').innerHTML = `<h4>Learning Path</h4><ol>${path.map(p=>`<li>${p}</li>`).join('')}</ol><div class="small">Mỗi mục có thể mở rộng thành challenge hoặc micro-course.</div>`;
+    });
+    document.getElementById('btnSaveScan').addEventListener('click', ()=>{
+      const item = { type:'scanner', date:new Date().toISOString(), content: txt.slice(0,800), skillsFound, job, gap, score };
+      state.portfolio.unshift(item); savePortfolio(); alert('Đã lưu scan vào portfolio');
+    });
+  });
+  document.getElementById('btnClearCV').addEventListener('click', ()=>{ document.getElementById('cvText').value=''; document.getElementById('scanResult').innerHTML=''; });
+}
+function extractSkills(text, catalog){
+  const low = text.toLowerCase();
+  const found = [];
+  catalog.forEach(k=>{
+    if(low.includes(k)) found.push(k);
+  });
+  return found;
+}
+function getJobProfile(job){
+  const mapping = {
+    frontend:['html','css','javascript','react','ui','ux','performance'],
+    data:['python','sql','excel','data analysis','machine learning','visualization'],
+    product:['product','ux','data analysis','communication','roadmap','kpi'],
+    sales:['sales','communication','negotiation','presentation','crm','account'],
+    designer:['design','ux','ui','presentation','prototyping','figma']
+  };
+  return mapping[job] || [];
+}
+function generateLearningPath(gap){
+  if(!gap.length) return ['Maintain and build projects', 'Share portfolio on LinkedIn'];
+  return gap.map(s=> `Learn ${s} — 2 weeks: tutorials + mini-project` );
+}
+
+// ---------- ROLEPLAY ----------
+function renderRoleplay(){ return `
+  <h2>AI Roleplay Simulation</h2>
+  <div class="small">Chọn role, dùng Text hoặc Voice để luyện. (Voice works better on Chrome)</div>
+  <label>Role</label>
+  <select id="rpRole">
+    <option value="hr">Nhà tuyển dụng (Interview)</option>
+    <option value="customer">Khách hàng khó tính (Sales)</option>
+    <option value="teacher">Giáo viên (Feedback)</option>
+    <option value="peer">Đồng nghiệp (Teamwork)</option>
+  </select>
+  <label>Mode</label>
+  <select id="rpMode"><option value="text">Text</option><option value="voice">Voice</option></select>
+  <label>Scenario</label><div id="rpScenario" class="small" style="padding:8px;background:var(--glass2);border-radius:8px"></div>
+  <label>Your input</label><textarea id="rpInput" placeholder="Gõ hoặc record..."></textarea>
+  <div class="row">
+    <button id="rpRecord" class="ghost">Record</button>
+    <button id="rpSend">Send</button>
+    <button class="ghost" id="rpSave">Save to Portfolio</button>
+  </div>
+  <div id="rpAi" style="margin-top:10px"></div>
+`; }
+function bindRoleplay(){
+  const scenarioBox = document.getElementById('rpScenario');
+  const roleSelect = document.getElementById('rpRole');
+  function updateScenario(){ const v = roleSelect.value;
+    const r = rolesById(v); scenarioBox.textContent = r.scenario;
+  }
+  roleSelect.addEventListener('change', updateScenario); updateScenario();
+
+  document.getElementById('rpSend').addEventListener('click', ()=>{
+    const txt = document.getElementById('rpInput').value.trim();
+    if(!txt){ alert('Nhập câu trả lời'); return; }
+    const role = roleSelect.value;
+    const ai = generateAiRoleReply(role, txt);
+    document.getElementById('rpAi').innerHTML = `<div class="small"><strong>AI:</strong> ${ai.reply}</div><div class="small" style="margin-top:6px">Score: ${ai.score}</div>`;
+    // push to portfolio as ephemeral
+    state.portfolio.unshift({type:'roleplay', date:new Date().toISOString(), role, userText:txt, aiReply: ai.reply, score: ai.score});
+    savePortfolio(); updateStats();
+  });
+
+  // record
+  let rec=null, recognizing=false;
+  document.getElementById('rpRecord').addEventListener('click', ()=>{
+    if(!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)){
+      alert('Speech recognition không hỗ trợ. Dùng Chrome.');
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!rec){ rec = new SR(); rec.lang='vi-VN'; rec.interimResults=false; rec.maxAlternatives=1;
+      rec.onstart = ()=>{ recognizing=true; document.getElementById('rpRecord').textContent = 'Recording... (click to stop)'; };
+      rec.onend = ()=>{ recognizing=false; document.getElementById('rpRecord').textContent = 'Record'; };
+      rec.onerror = e=>{ recognizing=false; alert('Recognition error: '+e.error); document.getElementById('rpRecord').textContent = 'Record'; };
+      rec.onresult = evt => {
+        const t = Array.from(evt.results).map(r=>r[0].transcript).join(' ');
+        document.getElementById('rpInput').value = (document.getElementById('rpInput').value? document.getElementById('rpInput').value + ' ' : '') + t;
+      };
+    }
+    if(recognizing) rec.stop(); else rec.start();
+  });
+
+  document.getElementById('rpSave').addEventListener('click', ()=>{
+    // mark last entry saved
+    if(state.portfolio.length===0){ alert('Chưa có entry để lưu'); return; }
+    state.portfolio[0].saved = true; savePortfolio(); alert('Saved to portfolio');
+  });
+}
+
+function rolesById(id){
+  const map = {
+    hr:{name:'Nhà tuyển dụng', scenario:'Bạn là ứng viên cho vị trí Frontend Developer; HR sẽ hỏi về kinh nghiệm, project, giải quyết bug.'},
+    customer:{name:'Khách hàng', scenario:'Khách hàng phàn nàn về tiến độ và yêu cầu bồi thường.'},
+    teacher:{name:'Giáo viên', scenario:'Bạn thuyết trình 5 phút về "Growth Mindset". Teacher sẽ hỏi để thử thách quan điểm.'},
+    peer:{name:'Đồng nghiệp', scenario:'Bạn tranh luận về cách ưu tiên task giữa UX và performance.'}
+  };
+  return map[id] || map.hr;
+}
+function generateAiRoleReply(role, text){
+  // simple heuristic
+  const sentiments = ['Thảo luận thêm về điểm này...', 'Cảm ơn, bạn có thể cho ví dụ?', 'Cách làm hợp lý, cần timeline cụ thể.'];
+  const critique = ['Thiếu chi tiết kỹ thuật.', 'Cần cụ thể KPI/metric hơn.'];
+  const r = Math.random();
+  const reply = r<0.6 ? sentiments[Math.floor(Math.random()*sentiments.length)] : critique[Math.floor(Math.random()*critique.length)];
+  // score heuristics
+  let score = 50;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  score += Math.min(30, Math.floor(words/4));
+  if(/ví dụ|số|kpi|metric|timeline/.test(text.toLowerCase())) score += 10;
+  if(score>100) score=100;
+  return {reply: reply + ' (AI-suggest: chuẩn bị 2 ví dụ)', score};
+}
+
+// ---------- CHALLENGE ----------
+function renderChallenge(){ return `
+  <h2>Skill Challenge — Daily</h2>
+  <div class="small">Mỗi ngày 1 mini-challenge. Bạn nộp bài, AI chấm điểm mô phỏng.</div>
+  <div style="margin-top:10px">
+    <div><strong id="chTitle">—</strong> <small id="chDate" class="small"></small></div>
+    <div id="chPrompt" class="small" style="padding:8px;background:var(--glass2);border-radius:8px;margin-top:8px"></div>
+    <textarea id="chAnswer" placeholder="Viết câu trả lời..."></textarea>
+    <div class="row"><button id="chSubmit">Submit</button> <button class="ghost" id="chNew">New random</button> <button class="ghost" id="chSave">Save</button></div>
+    <div id="chFeedback" style="margin-top:10px"></div>
+  </div>
+`; }
+const challengePool = [
+  {title:'100-word pitch', prompt:'Viết đoạn 100 chữ giới thiệu sản phẩm giúp học ngôn ngữ nhanh hơn.'},
+  {title:'10-line pseudocode', prompt:'Viết pseudocode 10 dòng mô tả cách đếm tần suất số trong mảng.'},
+  {title:'1-min argument', prompt:'Viết luận 1 phút ủng hộ remote-work.'},
+  {title:'Customer reply', prompt:'Trả lời email khách hàng than phiền về trễ giao hàng.'},
+  {title:'Micro-essay', prompt:'Viết 120–150 từ về "Growth Mindset" và ví dụ.'}
+];
+function bindChallenge(){
+  function pick(random=false){
+    if(!random){
+      const today = new Date().toISOString().slice(0,10);
+      const idx = Math.abs(hashCode(today)) % challengePool.length;
+      return {...challengePool[idx], date: new Date().toISOString().slice(0,10)};
+    } else return {...challengePool[Math.floor(Math.random()*challengePool.length)], date: new Date().toISOString().slice(0,10)};
+  }
+  let current = pick(false);
+  document.getElementById('chTitle').textContent = current.title;
+  document.getElementById('chDate').textContent = current.date;
+  document.getElementById('chPrompt').textContent = current.prompt;
+  document.getElementById('chNew').addEventListener('click', ()=>{ current = pick(true); document.getElementById('chTitle').textContent = current.title; document.getElementById('chPrompt').textContent = current.prompt; document.getElementById('chDate').textContent = current.date; document.getElementById('chAnswer').value=''; document.getElementById('chFeedback').innerHTML=''; });
+  document.getElementById('chSubmit').addEventListener('click', ()=>{
+    const ans = document.getElementById('chAnswer').value.trim();
+    if(!ans){ alert('Viết câu trả lời'); return; }
+    const feedback = gradeChallenge(current, ans);
+    document.getElementById('chFeedback').innerHTML = `<strong>Score: ${feedback.score}/100</strong><div style="margin-top:8px">${feedback.comment}</div>`;
+    // leaderboard store
+    const uname = localStorage.getItem(defaultUserKey) || 'guest';
+    state.leaderboard[uname] = Math.max(state.leaderboard[uname]||0, feedback.score);
+    saveLeaderboard();
+    state.portfolio.unshift({type:'challenge', date:new Date().toISOString(), title: current.title, prompt: current.prompt, answer: ans, score: feedback.score, comment: feedback.comment});
+    savePortfolio();
+  });
+  document.getElementById('chSave').addEventListener('click', ()=>{ if(state.portfolio.length===0){ alert('Chưa có kết quả để lưu'); return;} state.portfolio[0].saved=true; savePortfolio(); alert('Saved'); });
+}
+function gradeChallenge(ch, ans){
+  const words = ans.split(/\s+/).filter(Boolean).length;
+  let score = 40 + Math.min(40, Math.floor(words/3));
+  const kws = ['ví dụ','kpi','giải pháp','bằng cách','kết quả','số','data'];
+  let found=0; kws.forEach(k=>{ if(ans.toLowerCase().includes(k)) found++; });
+  score += Math.min(20, found*6);
+  if(words < 30) score -= 15;
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const comment = `Length: ${words} words. Keywords matched: ${found}. ${words<60? 'Gợi ý: bổ sung ví dụ, metric cụ thể.' : 'Tốt — thêm 1 ví dụ cụ thể để cải thiện.'}`;
+  return {score, comment};
+}
+
+// ---------- MENTOR ----------
+function renderMentor(){ return `
+  <h2>AI Mentor Fusion (Mô phỏng)</h2>
+  <div class="small">Chat với AI Mentor, lưu ghi chú, nhận bài tập nhỏ.</div>
+  <div id="mentorHistory" style="min-height:140px;padding:8px;background:var(--glass2);border-radius:8px;overflow:auto"></div>
+  <textarea id="mentorInput" placeholder="Hỏi mentor..."></textarea>
+  <div class="row"><button id="mentorSend">Send</button><button class="ghost" id="mentorTask">Give me a task</button><button class="ghost" id="mentorSave">Save note</button></div>
+`; }
+function bindMentor(){
+  const hist = document.getElementById('mentorHistory');
+  const load = JSON.parse(localStorage.getItem(getUserKey('mentor_hist')||'[]'));
+  load.forEach(m=> hist.innerHTML += `<div class="small"><strong>${m.role}</strong> ${m.text}</div>`);
+  document.getElementById('mentorSend').addEventListener('click', ()=>{
+    const q = document.getElementById('mentorInput').value.trim();
+    if(!q) return;
+    const a = mentorReply(q);
+    hist.innerHTML += `<div class="small"><strong>You:</strong> ${escapeHtml(q)}</div><div class="small" style="margin-bottom:6px"><strong>Mentor:</strong> ${escapeHtml(a)}</div>`;
+    document.getElementById('mentorInput').value='';
+    // save history
+    const arr = JSON.parse(localStorage.getItem(getUserKey('mentor_hist')||'[]')); arr.push({role:'You', text:q}); arr.push({role:'Mentor', text:a}); localStorage.setItem(getUserKey('mentor_hist'), JSON.stringify(arr));
+  });
+  document.getElementById('mentorTask').addEventListener('click', ()=>{
+    const task = 'Mini task: Trong 20 phút, viết 3 bullet points cho case study của bạn về project gần nhất.';
+    hist.innerHTML += `<div class="small" style="margin-bottom:6px"><strong>Mentor:</strong> ${task}</div>`;
+    const arr = JSON.parse(localStorage.getItem(getUserKey('mentor_hist')||'[]')); arr.push({role:'Mentor', text:task}); localStorage.setItem(getUserKey('mentor_hist'), JSON.stringify(arr));
+  });
+  document.getElementById('mentorSave').addEventListener('click', ()=>{
+    const note = document.getElementById('mentorInput').value.trim();
+    if(!note) return; state.portfolio.unshift({type:'note', date:new Date().toISOString(), note}); savePortfolio(); alert('Đã lưu note vào portfolio'); document.getElementById('mentorInput').value='';
+  });
+}
+function mentorReply(q){
+  // naive rules
+  if(q.toLowerCase().includes('cv')) return 'Hãy focus vào result: mô tả 2–3 kết quả đo lường bạn đạt được (KPI, % cải thiện).';
+  if(q.toLowerCase().includes('phỏng vấn') || q.toLowerCase().includes('interview')) return 'Chuẩn bị STAR (Situation-Task-Action-Result) cho 3 câu hỏi phổ biến.';
+  return 'Tốt. Gợi ý: hãy đưa ví dụ cụ thể, số liệu nếu có, và tóm tắt trong 2 câu.';
+}
+
+// ---------- PORTFOLIO ----------
+function renderPortfolioView(){ return `
+  <h2>Portfolio</h2>
+  <div class="small">Các mục bạn đã lưu (challenges, roleplays, scans, notes)</div>
+  <div style="margin-top:10px"><button id="btnExportJSON">Export JSON</button> <button class="ghost" id="btnExportCSV">Export CSV</button></div>
+  <div id="portfolioList" style="margin-top:10px"></div>
+`; }
+function bindPortfolio(){
+  document.getElementById('btnExportJSON').addEventListener('click', ()=>{
+    const data = JSON.stringify(state.portfolio, null, 2);
+    const blob = new Blob([data], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='portfolio.json'; a.click();
+  });
+  document.getElementById('btnExportCSV').addEventListener('click', ()=>{
+    const rows = state.portfolio.map(p=> `"${p.type}","${(p.title||p.role||'').replace(/"/g,'""')}","${(p.score||'').toString()}","${(p.date||'')}"` );
+    const csv = 'data:text/csv;charset=utf-8,' + ['type,title,score,date', ...rows].join('\n');
+    const a=document.createElement('a'); a.href=encodeURI(csv); a.download='portfolio.csv'; a.click();
+  });
+  renderPortfolioItems();
+}
+function renderPortfolioItems(){
+  const cont = document.getElementById('portfolioList');
+  cont.innerHTML = '';
+  state.portfolio.forEach((p, idx)=>{
+    const el = document.createElement('div'); el.className='entry';
+    el.innerHTML = `<div style="display:flex;justify-content:space-between"><div><strong>${p.type}</strong> ${p.title? '- '+p.title : ''}</div><div class="small">${new Date(p.date).toLocaleString()}</div></div>
+      <div class="small" style="margin-top:6px">${escapeHtml((p.content||p.answer||p.userText||p.note||'').toString().slice(0,300))}${(p.content||p.answer||p.userText||p.note||'').toString().length>300 ? '…' : ''}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="ghost" onclick="shareItem(${idx})">Share</button>
+        <button class="ghost" onclick="deleteItem(${idx})">Delete</button>
+      </div>`;
+    cont.appendChild(el);
+  });
+}
+function shareItem(i){
+  const item = state.portfolio[i];
+  const text = JSON.stringify(item, null, 2);
+  prompt('Copy để share (mock)', text);
+}
+function deleteItem(i){
+  if(confirm('Xóa mục này?')){ state.portfolio.splice(i,1); savePortfolio(); renderPortfolioItems(); }
+}
+
+// ---------- SETTINGS ----------
+function renderSettings(){ return `
+  <h2>Settings</h2>
+  <div class="small">Export / Import / Account</div>
+  <div style="margin-top:10px">
+    <button id="btnExportAll2">Export all user data (JSON)</button>
+    <button class="ghost" id="btnClearAll">Clear local demo data</button>
+  </div>
+`; }
+function bindSettings(){
+  document.getElementById('btnExportAll2').addEventListener('click', ()=>{
+    const data = { portfolio: state.portfolio, leaderboard: state.leaderboard, mentor_hist: JSON.parse(localStorage.getItem(getUserKey('mentor_hist')||'[]')) };
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ai_demo_data.json'; a.click();
+  });
+  document.getElementById('btnClearAll').addEventListener('click', ()=>{
+    if(confirm('Xóa toàn bộ dữ liệu demo local cho user này?')){ localStorage.removeItem(getUserKey('portfolio')); localStorage.removeItem(getUserKey('leaderboard')); localStorage.removeItem(getUserKey('mentor_hist')); state.portfolio=[]; state.leaderboard={}; renderRecent(); updateStats(); alert('Đã xóa'); }
+  });
+}
+
+// ---------- UTIL & BOOTSTRAP ----------
+function updateStats(){ document.getElementById('statChallenges').textContent = state.portfolio.filter(p=>p.type==='challenge').length; document.getElementById('statRoleplays').textContent = state.portfolio.filter(p=>p.type==='roleplay').length; }
+function renderRecent(){ const r = document.getElementById('recentList'); r.innerHTML=''; state.portfolio.slice(0,6).forEach(p=> r.innerHTML += `<div class="small" style="margin-bottom:6px">${p.type} • ${new Date(p.date).toLocaleString()} ${p.score? ' • '+p.score : ''}</div>`); }
+function loadInitial(){ /* no-op for now */ }
+function hashCode(s){ let h=0; for(let i=0;i<s.length;i++) h = Math.imul(31,h) + s.charCodeAt(i)|0; return Math.abs(h); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+// Bind global UI
+document.getElementById('btnSetName').addEventListener('click', ()=>{
+  const v = document.getElementById('nameInput').value.trim(); if(!v){ alert('Nhập tên'); return; }
+  localStorage.setItem(defaultUserKey, v); document.getElementById('currentUser').textContent = v; alert('Đã set tên'); });
+document.getElementById('btnClear').addEventListener('click', ()=>{ if(confirm('Clear app local data?')){ localStorage.clear(); location.reload(); }});
+document.getElementById('btnExportAll').addEventListener('click', ()=>{
+  const data = { portfolio: state.portfolio, leaderboard: state.leaderboard }; const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='portfolio_export.json'; a.click();
+});
+document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e=>{
+  const f=e.target.files[0]; if(!f) return; const reader=new FileReader(); reader.onload=ev=>{
+    try{ const data=JSON.parse(ev.target.result); if(Array.isArray(data)) state.portfolio = data.concat(state.portfolio); else if(data.portfolio) state.portfolio = data.portfolio.concat(state.portfolio); savePortfolio(); alert('Import xong'); renderView(state.view);
+    }catch(err){ alert('File không hợp lệ'); }
+  }; reader.readAsText(f);
+});
+
+// initial render
+loadInitial(); renderRecent(); updateStats();
+
+/* render initial view */
+renderView(state.view);
+
+</script>
+</body>
+</html>
